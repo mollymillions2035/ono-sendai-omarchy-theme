@@ -231,6 +231,29 @@ only notices a change inside `themes.d`, so afterwards restart it or run
 without the scene, turn backdrops off in Settings → Extra → Themes, or set
 `"activeBackdrop": "off"` in `~/.config/Claude/claude-desktop-extra.jsonc`.
 
+## Claude Code
+
+`claude.json` is the theme for Claude Code's terminal interface. Omarchy 4.6
+generates this file from `colors.toml` anyway; this is that theme with errors in
+bright red rather than the accent, and permission prompts on the accent, so an
+error never reads as ordinary chrome. Deck-black backgrounds, warm off-white
+text, Ono-Sendai red for the mark, prompt border, permission prompts and rate
+limit, and the red-black selection.
+
+Omarchy stages a theme's `claude.json` instead of the one it would generate, and
+copies it to `~/.claude/themes/omarchy.json` on every theme switch. Nothing to
+install. Pick it once in Claude Code's `/theme` menu (it is listed as
+`custom:omarchy`); running sessions retint without a restart. To set it
+directly, put `"theme": "custom:omarchy"` in `~/.claude/settings.json`.
+
+To use the theme outside an Omarchy desktop, symlink it in and pick it:
+
+```
+ln -s ~/Work/ono-sendai-omarchy-theme/claude.json ~/.claude/themes/ono-sendai.json
+```
+
+Then `/theme` → Ono-Sendai (`custom:ono-sendai`).
+
 ## OpenCode Desktop
 
 `opencode-desktop.json` is the same palette as a theme for OpenCode Desktop 2.2.5:
