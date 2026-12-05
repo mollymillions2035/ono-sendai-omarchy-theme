@@ -21,10 +21,11 @@ device fronts, buttons or indicator lights, no out-of-universe logos.
 The other ANSI colours are muted so nothing competes with the red.
 
 The theme is `colors.toml`, `hyprland.lua` (red border fading into black, rounded corners),
-`shell.*.toml` overrides (bar, controls, launcher, menu, lock, polkit,
-notifications, popups, tooltip), `icons.theme` (Yaru-red-dark). The theme sets no
-transparency of its own: use Omarchy's settings (Appearance > Windows > Window
-Opacity).
+and `shell.*.toml` overrides (bar, controls, launcher, menu, lock, polkit,
+notifications, popups, tooltip). On Omarchy 4.6 app icons are chosen separately
+from the theme (`omarchy icons`), so the theme no longer sets an icon set. The
+theme sets no transparency of its own: use Omarchy's settings (Appearance >
+Windows > Window Opacity).
 
 ## The mark
 
@@ -40,8 +41,7 @@ board) and the full logo's tagline are redrawn as vectors too.
 
 ## Backgrounds
 
-Four 3840x2160 wallpapers on deck black. The first two are the wordmark alone, at
-the same size as on the boot and login screens:
+Four 3840x2160 wallpapers on deck black. The first two are the wordmark alone:
 
 1. `1-ono-sendai.png` (the default): flat Ono-Sendai red.
 2. `2-ono-sendai-neon.png`: the same mark as a lit neon outline.
@@ -54,28 +54,23 @@ regenerate with `python3 wallpaper.py` (or one: `python3 wallpaper.py
 2-ono-sendai-neon`), then `omarchy theme refresh`. A wallpaper already on screen
 updates the next time it loads. Switch between them with `omarchy theme bg next`.
 
-## Boot splash and login (Plymouth + SDDM)
+## Boot splash and login
 
-`unlock.png` is the wordmark on transparency; `preview-unlock.png` mocks the
-disk-unlock screen with Omarchy's own Plymouth assets. `sddm/` is a separate
-SDDM login theme named `ono-sendai` (clock over the wallpaper and a password
-panel on the right, matching Lock Screen Explorer's Split design), installed by `sddm/login-theme`
-(included); see `sddm/README.md`.
+Omarchy 4.6 replaced Plymouth and SDDM with its own Quickshell boot splash and
+greetd login screen. Both draw Omarchy's wordmark in the colors from
+`colors.toml`: `splash_background`, `splash_foreground`, `splash_accent` and
+`splash_error`, falling back to the desktop palette. This theme sets them to
+deck black, warm off-white and Ono-Sendai red, so boot and login still belong to
+the theme.
 
-Neither is installed automatically (both need sudo):
-
-```
-omarchy-plymouth-set-by-theme ono-sendai
-install -Dm 755 sddm/login-theme ~/.local/bin/login-theme   # once
-login-theme ono-sendai
-```
-
-Omarchy updates can put the stock boot splash back. `plymouth-theme.hook` is a
-post-update hook that regenerates the splash from the current theme when that
-happens; install it once:
+A theme can no longer supply the artwork for that screen. The old `unlock.png`,
+`preview-unlock.png`, `sddm/` login theme and `plymouth-theme.hook` were removed
+for 4.6; they are still in the git history if you need them for Omarchy 4.5 or
+earlier. If one of those hooks is already installed, remove it so updates don't
+try to run the deleted script:
 
 ```
-omarchy hook install post-update plymouth-theme.hook
+rm -f ~/.config/omarchy/hooks/post-update.d/plymouth-theme.hook
 ```
 
 ## Screensaver and About
@@ -308,9 +303,8 @@ ln -s ~/Work/ono-sendai-omarchy-theme ~/.config/omarchy/themes/ono-sendai
 omarchy theme set ono-sendai
 ```
 
-The login screen uses your monospace font (JetBrainsMono Nerd Font, which
-Omarchy ships, if it can't tell). The
-wallpapers need no fonts.
+The wallpapers need no fonts. Omarchy 4.6's login screen uses its own fixed
+Noto Sans Mono, not the theme's monospace font.
 
 ## License
 
