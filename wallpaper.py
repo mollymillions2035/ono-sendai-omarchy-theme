@@ -8,9 +8,9 @@
 #   2-ono-sendai-neon the same, as a lit neon outline.
 #   3-ono-sendai-logo the full logo (OS emblem, wordmark, tagline) as a neon sign.
 #   4-ono-sendai-os   the OS emblem alone, large, as a neon sign.
-# Also writes unlock.png (Plymouth logo), preview-unlock.png, sddm/logo.png,
-# screensaver.txt and about.txt. Needs numpy, Pillow, rsvg-convert, ImageMagick
-# and (for the .txt art) BigBlueTermPlus Nerd Font Mono. Usage: python3 wallpaper.py [name ...]
+# Also writes screensaver.txt and about.txt. Needs numpy, Pillow, rsvg-convert
+# and (for the .txt art) BigBlueTermPlus Nerd Font Mono.
+# Usage: python3 wallpaper.py [name ...]
 import os, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -182,14 +182,15 @@ def lettering(text, x, y, cap, weight=15, track=34):
 
 # ---------------------------------------------------------------- wallpapers
 
-# The boot splash draws unlock.png at its own size on a 1920x1080 panel, so on the
-# 4K wallpaper (shown halved) the wordmark is twice unlock.png's cap height.
-UNLOCK_CAP = 44
+# The wordmark's cap height in the wallpapers. On Omarchy 4.5's 1920x1080 boot
+# splash the logo was this size, so on the 4K wallpaper (shown halved) it read
+# at twice that height. Kept as the wallpaper's own proportion.
+WORDMARK_CAP = 44
 
 
 def wordmark_only():
     # Flat and sharp, as the company's own artwork would be: no glow, no bloom.
-    word = render_svg(wordmark(W / 2, H / 2 - UNLOCK_CAP, UNLOCK_CAP * 2))
+    word = render_svg(wordmark(W / 2, H / 2 - WORDMARK_CAP, WORDMARK_CAP * 2))
     return np.broadcast_to(rgb(BLACK), (H, W, 3)) * (1 - word[..., 3:4]) + word[..., :3]
 
 
@@ -238,7 +239,7 @@ def light(tube, faces=None, solid=0, type_=0):
 
 def neon_wordmark():
     # The first wallpaper's wordmark, in the same size and place, as a lit outline.
-    mark = render_svg(wordmark(W / 2, H / 2 - UNLOCK_CAP, UNLOCK_CAP * 2, '#fff'))[..., 3]
+    mark = render_svg(wordmark(W / 2, H / 2 - WORDMARK_CAP, WORDMARK_CAP * 2, '#fff'))[..., 3]
     return light(tube_of(mark, 2), mark)
 
 
@@ -268,53 +269,6 @@ def neon_emblem():
     h = 1400
     lines, solid = emblem(W / 2, (H - h) / 2, h)
     return light(render_svg(lines)[..., 3], solid=render_svg(solid)[..., 3])
-
-
-# ---------------------------------------------------------------- Plymouth
-
-# The login screen's Hyprland picks its own monitor scale, so sddm/logo.png is the
-# same wordmark at 4x; Main.qml draws it at a quarter of its pixel size, which
-# Qt only ever scales down, sharp up to 4x.
-LOGIN_SCALE = 4
-
-
-def logo_png(path, scale=1):
-    """The wordmark alone on transparency, at `scale` times the boot splash size."""
-    body, w = wordmark_units()
-    pad = 2 * scale
-    cap = UNLOCK_CAP * scale
-    cw, ch = int(w * cap / 100 + 0.999) + 2 * pad, cap + 2 * pad
-    a = render_svg(wordmark(cw / 2, pad, cap), (cw, ch))
-    al = a[..., 3:4]
-    rgba = np.concatenate([np.where(al > 0, a[..., :3] / np.maximum(al, 1e-6), 0), al], -1)
-    Image.fromarray((np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA').save(path, optimize=True)
-    print(os.path.relpath(path, HERE))
-
-
-def unlock():
-    """Plymouth logo (unlock.png) and the login screen's (sddm/logo.png)."""
-    path = os.path.join(HERE, 'unlock.png')
-    logo_png(path)
-    logo_png(os.path.join(HERE, 'sddm', 'logo.png'), LOGIN_SCALE)
-    preview_unlock(path, os.path.join(HERE, 'preview-unlock.png'))
-
-
-def preview_unlock(logo, out, bg=BLACK, fg=FG):
-    # The unlock screen at 1920x1080 with Omarchy's own Plymouth entry/lock
-    # assets tinted with the theme foreground, like omarchy-plymouth-set does.
-    ply = '/usr/share/omarchy/default/plymouth'
-    with tempfile.TemporaryDirectory() as t:
-        for a in ('entry', 'lock'):
-            subprocess.run(['magick', f'{ply}/{a}.png', '-channel', 'RGB', '+level-colors', f'{fg},{fg}', f'{t}/{a}.png'], check=True)
-        lw, lh = map(int, subprocess.run(['magick', 'identify', '-format', '%w %h', logo], capture_output=True, text=True).stdout.split())
-        lx, ly = (1920 - lw) // 2, (1080 - lh) // 2
-        ex, ey = (1920 - 286) // 2, ly + lh + 40
-        kh = round(48 * 0.8); kw = round(84 * kh / 96)
-        subprocess.run(['magick', '-size', '1920x1080', f'xc:{bg}', logo, '-geometry', f'+{lx}+{ly}', '-composite',
-                        f'{t}/entry.png', '-geometry', f'+{ex}+{ey}', '-composite',
-                        '(', f'{t}/lock.png', '-resize', f'{kw}x{kh}!', ')', '-geometry', f'+{ex - kw - 15}+{ey + (48 - kh) // 2}',
-                        '-composite', out], check=True)
-    print(os.path.relpath(out, HERE))
 
 
 # ---------------------------------------------------------------- screensaver
@@ -387,13 +341,10 @@ JOBS = {
 }
 
 if __name__ == '__main__':
-    want = sys.argv[1:] or list(JOBS) + ['unlock', 'screensaver', 'about']
+    want = sys.argv[1:] or list(JOBS) + ['screensaver', 'about']
     os.makedirs(os.path.join(HERE, 'backgrounds'), exist_ok=True)
-    os.makedirs(os.path.join(HERE, 'sddm'), exist_ok=True)
     for name in want:
-        if name == 'unlock':
-            unlock()
-        elif name == 'screensaver':
+        if name == 'screensaver':
             screensaver()
         elif name == 'about':
             about()

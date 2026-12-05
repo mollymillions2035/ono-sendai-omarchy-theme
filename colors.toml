@@ -21,6 +21,14 @@ bright_foreground = "#f7eeea"
 hyprland_active_border = "rgba(e8261bee) rgba(4d0d09ee) 45deg"
 hyprland_inactive_border = "rgba(24161599)"
 
+# Omarchy 4.6's boot splash and login screen draw Omarchy's wordmark in these.
+# The desktop palette would supply the same colours, except that error would be
+# the accent red; a wrong password reads better in the brighter one.
+splash_background = "#0a0707"
+splash_foreground = "#e6d9d4"
+splash_accent = "#e8261b"
+splash_error = "#ff5a4c"
+
 # red: Ono-Sendai red. The rest are muted so nothing competes with it, warm
 # where they can be; blue and cyan stay cool enough to tell apart.
 red = "#e8261b"

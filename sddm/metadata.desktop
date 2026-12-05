@@ -1,9 +1,0 @@
-[SddmGreeterTheme]
-Name=Ono-Sendai
-Description=Ono-Sendai login: clock over the wallpaper, password panel on the right (port of Lock Screen Explorer's Split design)
-Author=user
-Type=sddm-theme
-Version=1.0
-MainScript=Main.qml
-ConfigFile=theme.conf
-QtVersion=6
