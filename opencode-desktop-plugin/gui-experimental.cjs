@@ -1,4 +1,13 @@
-{
+// Ono-Sendai for OpenCode Desktop (2.4.5 and later), as a plugin GUI.
+// OpenCode Desktop lists the theme in Settings > Appearance > Theme. The app
+// runs this file from the plugin's folder (see README.md); it shares only its
+// own modules with it, so the theme is written out here and not read from disk.
+// The theme is in the app's theme format, https://opencode.ai/desktop-theme.json.
+"use strict"
+
+const { Plugin, Style, Theme } = require("@opencode/plugin/gui")
+
+const theme = {
   "$schema": "https://opencode.ai/desktop-theme.json",
   "name": "Ono-Sendai",
   "id": "ono-sendai",
@@ -42,7 +51,8 @@
       "v2-state-fg-info": "var(--v2-pink-800)",
       "v2-state-border-info": "var(--v2-pink-300)",
       "v2-agent-build-border": "rgba(194, 22, 13, 0.20)",
-      "v2-agent-build-background": "rgba(194, 22, 13, 0.05)"
+      "v2-agent-build-background": "rgba(194, 22, 13, 0.05)",
+      "v2-background-bg-icon-button-contrast": "#c2160d"
     }
   },
   "dark": {
@@ -131,7 +141,28 @@
       "v2-agent-explore-border": "rgba(227, 178, 79, 0.20)",
       "v2-agent-explore-background": "rgba(227, 178, 79, 0.05)",
       "v2-agent-review-solid": "#aed095",
-      "v2-agent-writer-solid": "#e68bab"
+      "v2-agent-writer-solid": "#e68bab",
+      "v2-background-bg-icon-button-contrast": "#e8261b"
     }
   }
 }
+
+// Since 2.4.5 the app colours markdown headings and list bullets as plain text
+// in every theme, with no token for them; this puts back the theme's red, only
+// while Ono-Sendai is the chosen theme (the app sets data-theme to
+// "<plugin>:<theme id>").
+const style = `
+html[data-theme$=":${theme.id}"] [data-component=markdown] :is(h1, h2, h3, h4, h5) {
+  color: var(--markdown-heading);
+}
+html[data-theme$=":${theme.id}"] [data-component=markdown] ul > li::marker {
+  color: var(--markdown-list-item);
+}
+`
+
+module.exports = Plugin.define({
+  setup(ctx) {
+    ctx.add(Theme, theme)
+    ctx.add(Style, style)
+  },
+})

@@ -1,7 +1,7 @@
 -- Ono-Sendai for LazyVim. Omarchy would otherwise generate this file from
 -- colors.toml (default/themed/neovim.lua.tpl): aether.nvim with the palette
 -- below. This one keeps that and retunes the highlights to the house style of
--- fish.theme and opencode-desktop.json: Ono-Sendai red for functions, titles,
+-- fish.theme and the OpenCode Desktop theme: Ono-Sendai red for functions, titles,
 -- borders and the cursor line number, bright red keywords, warm orange strings,
 -- and red instead of aether's blue wherever the editor marks something.
 -- The palette is a copy of colors.toml; keep the two in step.

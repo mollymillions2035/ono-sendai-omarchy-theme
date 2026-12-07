@@ -256,27 +256,33 @@ Then `/theme` → Ono-Sendai (`custom:ono-sendai`).
 
 ## OpenCode Desktop
 
-`opencode-desktop.json` is the same palette as a theme for OpenCode Desktop 2.2.5:
-deck black, off-white text, Ono-Sendai red for buttons, focus and links, code
-coloured like `fish.theme`. The light variant is the same red on a pale warm
-panel.
+`opencode-desktop-plugin/` is the same palette as a theme for OpenCode Desktop
+2.4.5 and later: deck black, off-white text, Ono-Sendai red for buttons, focus
+and links, code coloured like `fish.theme`. The light variant is the same red on
+a pale warm panel.
 
-The app has no folder for custom themes, so `opencode-desktop.cjs` adds this one
-to the app's theme list as the app loads. The installed files aren't changed, so
-package updates still apply. Electron has to preload it, which takes a flags file
-(`electron44` is used only by OpenCode Desktop, and the loader does nothing for
-anything else):
+It's an OpenCode plugin whose `gui-experimental.cjs` adds the theme to the
+app's theme list. Since 2.4.5 the app colours markdown headings and list bullets
+as plain text in every theme, so the plugin also adds a little CSS that puts
+the red back, only while Ono-Sendai is the chosen theme.
 
+Add the folder to `"plugins"` in `~/.config/opencode/opencode.json`, by its
+absolute path (a path that isn't absolute is taken for an npm package):
+
+```json
+"plugins": [
+  { "package": "/home/you/Work/ono-sendai-omarchy-theme/opencode-desktop-plugin" }
+]
 ```
-printf -- '-r\n%s\n' "$PWD/opencode-desktop.cjs" > ~/.config/electron44-flags.conf
-```
 
-Restart the app and pick Ono-Sendai in Settings > Appearance > Theme.
+Restart the app and pick Ono-Sendai in Settings > Appearance > Theme. The theme
+is written out in that file, in the app's own theme format
+(`https://opencode.ai/desktop-theme.json`); edit it there.
 
-If a later release changes how the app lists its themes, the app runs stock on its
-default theme. To remove this, delete the flags file; do that before moving or
-deleting this checkout, because Electron won't start while the file points at a
-loader that's gone.
+The plugin GUI API is marked experimental, so a later release may stop loading
+it; the app then falls back to its default theme. To remove the theme, take the
+entry out of `"plugins"`. Moving or deleting this checkout without doing that
+only leaves a "failed to load plugin" warning in OpenCode's log.
 
 ## Herdr Desktop
 
